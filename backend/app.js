@@ -21,19 +21,20 @@ app.use(
   }),
 );
 
+// Log HTTP requests during development (must be registered before routes)
+if (process.env.NODE_ENV === "development") {
+  app.use(morgan("dev"));
+}
+
 // Parse incoming JSON requests
 app.use(express.json());
 app.use(cookieParser());
+
 // Authentication routes
 app.use("/api/auth", authRoutes);
 
 // Task routes
 app.use("/api/tasks", taskRoutes);
-
-// Log HTTP requests during development
-if (process.env.NODE_ENV === "development") {
-  app.use(morgan("dev"));
-}
 
 // Health-check route
 app.get("/api/health", (req, res) => {

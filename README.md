@@ -182,7 +182,7 @@ The Task schema includes an index on `{ user: 1, createdAt: -1 }` to support use
 - Passwords are hashed using bcrypt before storage.
 - JWT tokens are signed using an environment-provided secret.
 - Authentication tokens are stored in HTTP-only cookies.
-- Cookies use `SameSite=Lax` and enable `Secure` in production.
+- Cookies use `SameSite=Lax` in development. In production they use `SameSite=None` with `Secure`, so the separately hosted frontend can send them.
 - Protected task routes require authentication.
 - Task database queries include the authenticated user's ID to enforce ownership.
 - Helmet provides HTTP security headers.
@@ -381,6 +381,63 @@ The objective was to use AI for code understanding, analysis, and identifying po
 
 AI-generated suggestions were reviewed before being accepted. Code0 was used as an assistance tool rather than as a replacement for understanding or verifying the implementation.
 
+## Deployment (Render)
+
+DevTrack deploys as two Render services: a Node web service for the API and a static site for the React frontend. A `render.yaml` Blueprint is included at the repository root.
+
+### 1. MongoDB Atlas
+
+- Create a cluster and a database user.
+- Under **Network Access**, allow connections from `0.0.0.0/0`, because Render's outbound IP addresses change.
+- Copy the connection string for `MONGODB_URI`.
+
+### 2. Backend (Web Service)
+
+| Setting        | Value                          |
+| -------------- | ------------------------------ |
+| Root Directory | `backend`                      |
+| Build Command  | `npm ci --omit=dev`            |
+| Start Command  | `npm start`                    |
+| Health Check   | `/api/health`                  |
+
+Environment variables:
+
+| Key            | Value                                                        |
+| -------------- | ------------------------------------------------------------ |
+| `NODE_ENV`     | `production`                                                 |
+| `MONGODB_URI`  | Your MongoDB Atlas connection string                         |
+| `JWT_SECRET`   | A long random string (the Blueprint generates one)           |
+| `JWT_EXPIRES_IN` | `1h`                                                       |
+| `CLIENT_URL`   | Frontend URL, for example `https://devtrack-web.onrender.com` (no trailing slash) |
+
+`PORT` is provided by Render automatically. The server exits at startup with a clear message if `MONGODB_URI`, `JWT_SECRET`, or `CLIENT_URL` is missing.
+
+### 3. Frontend (Static Site)
+
+| Setting        | Value                                 |
+| -------------- | ------------------------------------- |
+| Root Directory | `frontend`                            |
+| Build Command  | `npm ci && npm run build`             |
+| Publish Directory | `dist`                             |
+
+Environment variable (set before building, because Vite embeds it at build time):
+
+| Key            | Value                                                  |
+| -------------- | ------------------------------------------------------ |
+| `VITE_API_URL` | Backend API URL, for example `https://devtrack-api.onrender.com/api` |
+
+Client-side routes such as `/dashboard` are handled by `frontend/public/_redirects`, which rewrites all paths to `index.html`. If a refresh on `/dashboard` returns a 404, add a rewrite rule `/*` to `/index.html` (status 200) in the static site's Redirects/Rewrites settings.
+
+### 4. Order of setup
+
+1. Deploy the backend first and note its URL.
+2. Deploy the frontend with `VITE_API_URL` set to the backend URL.
+3. Set the backend's `CLIENT_URL` to the frontend URL, then redeploy the backend.
+
+### Cross-site cookie note
+
+The frontend and API use separate `onrender.com` subdomains, which browsers treat as different sites. Authentication depends on a cookie sent across sites, and some browsers block third-party cookies. For the most reliable setup, serve both under one domain using custom domains (for example `app.example.com` and `api.example.com`) and set `CLIENT_URL` and `VITE_API_URL` to match.
+
 ## Current Limitations and Future Improvements
 
 Potential improvements for future versions include:
@@ -388,7 +445,6 @@ Potential improvements for future versions include:
 - Pagination for large task collections.
 - Rate limiting for authentication and API endpoints.
 - Additional automated tests for validation failures and cross-user authorization.
-- Environment-based frontend API configuration.
 - Stronger production environment-variable validation.
 - Improved production logging and monitoring.
 - Additional UI and end-to-end testing.

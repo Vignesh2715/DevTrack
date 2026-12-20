@@ -1,0 +1,35 @@
+# Render Blueprint for DevTrack.
+# Create the services from this file: Render Dashboard -> New -> Blueprint.
+# Values marked "sync: false" must be entered manually in the Render dashboard.
+
+services:
+  # Express API
+  - type: web
+    name: devtrack-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false # MongoDB Atlas connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      - key: CLIENT_URL
+        sync: false # Frontend URL, e.g. https://devtrack-web.onrender.com (no trailing slash)
+
+  # React frontend (static site)
+  - type: web
+    name: devtrack-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false # API base URL, e.g. https://devtrack-api.onrender.com/api
