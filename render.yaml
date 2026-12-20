@@ -7,6 +7,7 @@ services:
   - type: web
     name: devtrack-api
     runtime: node
+    plan: free
     rootDir: backend
     buildCommand: npm ci --omit=dev
     startCommand: npm start
@@ -27,6 +28,7 @@ services:
   - type: web
     name: devtrack-web
     runtime: static
+    plan: free
     rootDir: frontend
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
