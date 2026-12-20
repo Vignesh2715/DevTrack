@@ -4,6 +4,13 @@ DevTrack is a MERN-stack web application that helps developers create, organize,
 
 The application provides secure user authentication, task management, search and filtering, and dashboard statistics.
 
+## Live Demo
+
+- **Application:** https://devtrack-web.onrender.com
+- **API health check:** https://devtrack-api-pqpg.onrender.com/api/health
+
+The app runs on Render's free plan, so the first visit may take about a minute to load.
+
 ## Features
 
 ### Authentication
@@ -393,37 +400,37 @@ DevTrack deploys as two Render services: a Node web service for the API and a st
 
 ### 2. Backend (Web Service)
 
-| Setting        | Value                          |
-| -------------- | ------------------------------ |
-| Root Directory | `backend`                      |
-| Build Command  | `npm ci --omit=dev`            |
-| Start Command  | `npm start`                    |
-| Health Check   | `/api/health`                  |
+| Setting        | Value               |
+| -------------- | ------------------- |
+| Root Directory | `backend`           |
+| Build Command  | `npm ci --omit=dev` |
+| Start Command  | `npm start`         |
+| Health Check   | `/api/health`       |
 
 Environment variables:
 
-| Key            | Value                                                        |
-| -------------- | ------------------------------------------------------------ |
-| `NODE_ENV`     | `production`                                                 |
-| `MONGODB_URI`  | Your MongoDB Atlas connection string                         |
-| `JWT_SECRET`   | A long random string (the Blueprint generates one)           |
-| `JWT_EXPIRES_IN` | `1h`                                                       |
-| `CLIENT_URL`   | Frontend URL, for example `https://devtrack-web.onrender.com` (no trailing slash) |
+| Key              | Value                                                                             |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `NODE_ENV`       | `production`                                                                      |
+| `MONGODB_URI`    | Your MongoDB Atlas connection string                                              |
+| `JWT_SECRET`     | A long random string (the Blueprint generates one)                                |
+| `JWT_EXPIRES_IN` | `1h`                                                                              |
+| `CLIENT_URL`     | Frontend URL, for example `https://devtrack-web.onrender.com` (no trailing slash) |
 
 `PORT` is provided by Render automatically. The server exits at startup with a clear message if `MONGODB_URI`, `JWT_SECRET`, or `CLIENT_URL` is missing.
 
 ### 3. Frontend (Static Site)
 
-| Setting        | Value                                 |
-| -------------- | ------------------------------------- |
-| Root Directory | `frontend`                            |
-| Build Command  | `npm ci && npm run build`             |
-| Publish Directory | `dist`                             |
+| Setting           | Value                     |
+| ----------------- | ------------------------- |
+| Root Directory    | `frontend`                |
+| Build Command     | `npm ci && npm run build` |
+| Publish Directory | `dist`                    |
 
 Environment variable (set before building, because Vite embeds it at build time):
 
-| Key            | Value                                                  |
-| -------------- | ------------------------------------------------------ |
+| Key            | Value                                                                |
+| -------------- | -------------------------------------------------------------------- |
 | `VITE_API_URL` | Backend API URL, for example `https://devtrack-api.onrender.com/api` |
 
 Client-side routes such as `/dashboard` are handled by `frontend/public/_redirects`, which rewrites all paths to `index.html`. If a refresh on `/dashboard` returns a 404, add a rewrite rule `/*` to `/index.html` (status 200) in the static site's Redirects/Rewrites settings.
