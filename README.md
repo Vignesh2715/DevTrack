@@ -396,23 +396,21 @@ Potential improvements for future versions include:
 
 ## Screenshots
 
-Application screenshots can be added to the `screenshots/` directory.
+### 1. Registration Page
 
-Suggested screenshots:
+![Registration Page](screenshots/Register.png)
 
-1. Registration page.
-2. Login page.
-3. Main dashboard.
-4. Task creation form.
-5. Task list with status and priority.
-6. Search and filtering.
-7. Dashboard statistics.
+### 2. Login Page
 
-Example Markdown:
+![Login Page](screenshots/Login.png)
 
-```markdown
-![DevTrack Dashboard](screenshots/dashboard.png)
-```
+### 3. Dashboard
+
+![Dashboard](screenshots/Dashboard.png)
+
+### 4. Task Creation
+
+![Task Creation](screenshots/Create%20Tasks.png)
 
 ## Author
 
