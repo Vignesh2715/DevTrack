@@ -20,13 +20,36 @@ function Dashboard() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [priorityFilter, setPriorityFilter] = useState("");
 
   // Fetch tasks and dashboard statistics
+
   useEffect(() => {
     const fetchDashboard = async () => {
+      setLoading(true);
+      setError("");
+
       try {
+        const params = new URLSearchParams();
+
+        if (search.trim()) {
+          params.append("search", search.trim());
+        }
+
+        if (statusFilter) {
+          params.append("status", statusFilter);
+        }
+
+        if (priorityFilter) {
+          params.append("priority", priorityFilter);
+        }
+
+        const queryString = params.toString();
+
         const [taskData, statsData] = await Promise.all([
-          api("/tasks"),
+          api(`/tasks${queryString ? `?${queryString}` : ""}`),
           api("/tasks/stats"),
         ]);
 
@@ -40,7 +63,7 @@ function Dashboard() {
     };
 
     fetchDashboard();
-  }, []);
+  }, [search, statusFilter, priorityFilter]);
 
   // Handle logout
   const handleLogout = async () => {
@@ -115,6 +138,42 @@ function Dashboard() {
 
         <section>
           <h3>Your Tasks</h3>
+
+          <div>
+            <label>Search Tasks</label>
+            <input
+              type="text"
+              placeholder="Search by title or description..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label>Filter by Status</label>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="">All Statuses</option>
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Filter by Priority</label>
+            <select
+              value={priorityFilter}
+              onChange={(e) => setPriorityFilter(e.target.value)}
+            >
+              <option value="">All Priorities</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
 
           {loading && <p>Loading tasks...</p>}
 

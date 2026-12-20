@@ -27,44 +27,49 @@ function Login() {
   };
 
   return (
-    <div>
-      <h1>DevTrack</h1>
-      <h2>Welcome Back</h2>
-      <p>Log in to manage your developer tasks.</p>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1 className="auth-brand">DevTrack</h1>
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Email</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your email"
-            required
-          />
-        </div>
+        <h2>Welcome Back</h2>
+        <p className="auth-subtitle">Log in to manage your developer tasks.</p>
 
-        <div>
-          <label>Password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
-            required
-          />
-        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="auth-form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email"
+              required
+            />
+          </div>
 
-        {error && <p style={{ color: "red" }}>{error}</p>}
+          <div className="auth-form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              required
+            />
+          </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in..." : "Login"}
-        </button>
-      </form>
+          {error && <p className="auth-error">{error}</p>}
 
-      <p>
-        Don't have an account? <Link to="/register">Register</Link>
-      </p>
+          <button className="auth-submit" type="submit" disabled={loading}>
+            {loading ? "Logging in..." : "Login"}
+          </button>
+        </form>
+
+        <p className="auth-footer">
+          Don't have an account? <Link to="/register">Register</Link>
+        </p>
+      </div>
     </div>
   );
 }
